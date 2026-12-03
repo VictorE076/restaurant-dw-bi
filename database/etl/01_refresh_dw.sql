@@ -182,3 +182,15 @@ BEGIN
     WHERE co.status = 'COMPLETED';
 END REFRESH_DW;
 /
+
+EXEC restaurant_dw.REFRESH_DW;
+
+select 'DIM_DATE' as tabela, count(*) as nr_randuri from dim_date
+union all select 'DIM_RESTAURANT', count(*) from dim_restaurant
+union all select 'DIM_DISH', count(*) from dim_dish
+union all select 'DIM_CUSTOMER', count(*) from dim_customer
+union all select 'DIM_ORDER_CHANNEL', count(*) from dim_order_channel
+union all select 'DIM_PAYMENT_METHOD', count(*) from dim_payment_method
+union all select 'FACT_SALES', count(*) from fact_sales;
+
+commit;
