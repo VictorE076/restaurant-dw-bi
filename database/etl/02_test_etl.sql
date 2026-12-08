@@ -38,6 +38,17 @@ from fact_sales
 where customer_id = 0;
 
 --verificare pastrare pret istoric in FACT_SALES fata de pretul curent din OLTP
+
+--pentru a putea testa aceasta verificare trebuie modificat pretul din tabela dish(id = 1)
+--folosind conexiunea "RESTAURANT-OLTP"
+--------------
+--select * from dish;
+--UPDATE restaurant_oltp.dish
+--set current_price = current_price + 10 (dupa " - " pentru a reveni inapoi)
+--where dish_id = 1;
+--COMMIT;
+--------------
+
 SELECT
     fs.order_item_id,
     d.dish_name,
