@@ -38,7 +38,7 @@ def _fetch_reconciliation_stats(cursor) -> dict[str, Any]:
             COUNT(DISTINCT order_id) AS nr_comenzi,
             COUNT(order_item_id) AS nr_pozitii,
             NVL(SUM(quantity), 0) AS suma_cantitati,
-            NVL(SUM(sales_amount, 0) AS suma_vanzari
+            NVL(SUM(sales_amount), 0) AS suma_vanzari
         FROM FACT_SALES
         """
     )
