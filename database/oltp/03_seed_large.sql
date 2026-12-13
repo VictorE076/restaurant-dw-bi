@@ -160,6 +160,12 @@ from CUSTOMER_ORDER
 group by restaurant_id
 order by restaurant_id;
 
+select e.employee_id, e.first_name, e.last_name, count(*) as total_orders
+from EMPLOYEE e, CUSTOMER_ORDER co
+where e.employee_id = co.employee_id
+group by e.employee_id, e.first_name, e.last_name
+order by total_orders desc;
+
 
 commit;
 
