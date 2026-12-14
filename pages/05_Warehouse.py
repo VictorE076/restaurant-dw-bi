@@ -153,10 +153,27 @@ with tab_dw:
 
         with col_prev:
             st.markdown("**Previzualizare continut tabela DW**")
-            c_sel, c_lim = st.columns([2,1])
+            c_sel, c_lim, c_page = st.columns([2,1,1])
             selected_dw_table = c_sel.selectbox("Alege tabela DW", DW_TABLES, key = "sel_dw")
-            dw_limit = c_lim.selectbox("Randuri afisate", [25,50,100,250,500], index = 1, key = "lim_dw")
-            preview_dw = fetch_table_preview("DW", selected_dw_table, limit = dw_limit)
+            dw_limit = c_lim.selectbox("Randuri / pagina", [25,50,100,250,500], index = 1, key = "lim_dw")
+
+            total_dw_rows = dw_counts.get(selected_dw_table, 0)
+            total_dw_pages = max(1, (total_dw_rows + dw_limit - 1) // dw_limit)
+            dw_page = c_page.number_input(
+                f"Pagina (1 - {total_dw_pages})",
+                min_value = 1,
+                max_value = total_dw_pages,
+                value = 1,
+                step = 1,
+                key = f"page_dw_{selected_dw_table}_{dw_limit}"
+            )
+            dw_offset = (dw_page - 1) * dw_limit
+
+            preview_dw = fetch_table_preview("DW", selected_dw_table, limit = dw_limit, offset = dw_offset)
+            if total_dw_rows > 0:
+                start_row = dw_offset + 1
+                end_row = min(dw_offset + len(preview_dw), total_dw_rows)
+                st.caption(f"Afisare randurile **{start_row:,} - {end_row:,}** din **{total_dw_rows:,}**")
             st.dataframe(preview_dw, use_container_width = True, hide_index = True)
 
     except Exception as exc:
@@ -177,10 +194,27 @@ with tab_oltp:
 
         with col_prev_o:
             st.markdown("**Previzualizare continut tabela OLTP**")
-            c_sel_o, c_lim_o = st.columns([2,1])
+            c_sel_o, c_lim_o, c_page_o = st.columns([2,1,1])
             selected_oltp_table = c_sel_o.selectbox("Alege tabela OLTP", OLTP_TABLES, key = "sel_oltp")
-            oltp_limit = c_lim_o.selectbox("Randuri afisate", [25,50,100,250,500], index = 1, key = "lim_oltp")
-            preview_oltp = fetch_table_preview("OLTP", selected_oltp_table, limit = oltp_limit)
+            oltp_limit = c_lim_o.selectbox("Randuri / pagina", [25,50,100,250,500], index = 1, key = "lim_oltp")
+
+            total_oltp_rows = oltp_counts.get(selected_oltp_table, 0)
+            total_oltp_pages = max(1, (total_oltp_rows + oltp_limit - 1) // oltp_limit)
+            oltp_page = c_page_o.number_input(
+                f"Pagina (1 - {total_oltp_pages})",
+                min_value = 1,
+                max_value = total_oltp_pages,
+                value = 1,
+                step = 1,
+                key = f"page_oltp_{selected_oltp_table}_{oltp_limit}"
+            )
+            oltp_offset = (oltp_page - 1) * oltp_limit            
+
+            preview_oltp = fetch_table_preview("OLTP", selected_oltp_table, limit = oltp_limit, offset = oltp_offset)
+            if total_oltp_rows > 0:
+                start_row_o = oltp_offset + 1
+                end_row_o = min(oltp_offset + len(preview_oltp), total_oltp_rows)
+                st.caption(f"Afisare randurile **{start_row_o:,} - {end_row_o:,}** din **{total_oltp_rows:,}**")
             st.dataframe(preview_oltp, use_container_width = True, hide_index = True)
 
     except Exception as exc:

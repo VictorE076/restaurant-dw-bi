@@ -105,7 +105,7 @@ def get_oltp_table_counts() -> dict[str, int]:
     return counts
 
 
-def fetch_table_preview(schema_type: str, table_name: str, limit: int = 100) -> pd.DataFrame:
+def fetch_table_preview(schema_type: str, table_name: str, limit: int = 100, offset: int = 0) -> pd.DataFrame:
     """Returneaza un esantion paginat (primele 'limit' randuri) dintr-o tabela validata prin whitelist."""
     if schema_type == "DW":
         if table_name not in DW_TABLES:
@@ -119,11 +119,12 @@ def fetch_table_preview(schema_type: str, table_name: str, limit: int = 100) -> 
         raise ValueError("Tip schema invalid. Trebuie sa fie 'DW' sau 'OLTP'.")
 
     safe_limit = max(1, min(int(limit), 1000))
-    query = f"SELECT * FROM {table_name} FETCH FIRST :row_limit ROWS ONLY"
+    safe_offset = max(0, int(offset))
+    query = f"SELECT * FROM {table_name} ORDER BY 1 OFFSET :row_offset ROWS FETCH FIRST :row_limit ROWS ONLY"
 
     with conn_factory() as conn:
         cursor = conn.cursor()
-        cursor.execute(query, { "row_limit": safe_limit })
+        cursor.execute(query, {"row_offset": safe_offset, "row_limit": safe_limit })
         columns = [col[0] for col in cursor.description]
         rows = cursor.fetchall()
         return pd.DataFrame(rows, columns=columns)
