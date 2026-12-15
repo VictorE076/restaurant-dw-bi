@@ -167,3 +167,54 @@ def run_full_refresh() -> dict[str, Any]:
         "oltp_stats": oltp_expected,
         "dw_stats": dw_actual
     }
+
+def search_table_by_id(
+        schema_type: str,
+        table_name: str,
+        record_id: int | str,
+        id_column: str | None = None
+) -> pd.DataFrame:
+    """Cauta inregistrarile dupa ID"""
+    if schema_type == "DW":
+        if table_name not in DW_TABLES:
+            raise ValueError(f"Tabela DW invalida: {table_name}")
+        conn_factory = get_dw_connection
+    elif schema_type == "OLTP":
+        if table_name not in OLTP_TABLES:
+            raise ValueError(f"Tabela OLTP invalida: {table_name}")
+        conn_factory = get_oltp_connection
+    else:
+        raise ValueError("Tip schema invalid. Trebuie sa fie 'DW' sau 'OLTP'.")
+
+    try:
+        safe_id = int(str(record_id).strip())
+    except ValueError:
+        return pd.DataFrame()
+
+    with conn_factory() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT column_name
+            FROM user_tab_columns
+            WHERE table_name = :tbl
+            ORDER BY column_id
+            """,
+            {"tbl": table_name}
+        )
+        valid_columns = [row[0] for row in cursor.fetchall()]
+        if not valid_columns:
+            return pd.DataFrame()
+
+        if id_column is None:
+            target_col = valid_columns[0]
+        else:
+            target_col = id_column.upper()
+            if target_col not in valid_columns:
+                raise ValueError(f"Coloana invalida pentru {table_name}: {id_column}")
+
+        query = f"SELECT * FROM {table_name} WHERE {target_col} = :record_id ORDER BY 1"
+        cursor.execute(query, {"record_id": safe_id})
+        columns = [col[0] for col in cursor.description]
+        rows = cursor.fetchall()
+        return pd.DataFrame(rows, columns=columns)

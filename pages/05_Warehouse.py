@@ -25,7 +25,8 @@ from services.etl import (
     get_dw_table_counts,
     get_oltp_reconciliation_stats,
     get_oltp_table_counts,
-    run_full_refresh
+    run_full_refresh,
+    search_table_by_id
 )
 
 st.set_page_config(page_title = "Data Warehouse & ETL", layout = "wide")
@@ -169,11 +170,24 @@ with tab_dw:
             )
             dw_offset = (dw_page - 1) * dw_limit
 
-            preview_dw = fetch_table_preview("DW", selected_dw_table, limit = dw_limit, offset = dw_offset)
-            if total_dw_rows > 0:
-                start_row = dw_offset + 1
-                end_row = min(dw_offset + len(preview_dw), total_dw_rows)
-                st.caption(f"Afisare randurile **{start_row:,} - {end_row:,}** din **{total_dw_rows:,}**")
+            dw_search_id = st.text_input(
+                "Cauta dupa ID:",
+                placeholder = "Ex: 1",
+                key = f"search_dw_{selected_dw_table}"
+            )
+
+            if dw_search_id.strip():
+                preview_dw = search_table_by_id("DW", selected_dw_table, dw_search_id)
+                if preview_dw.empty:
+                    st.warning(f"Nu s-a gasit nicio inregistrare cu ID-ul '{dw_search_id.strip()}' in tabela {selected_dw_table}.")
+                else:
+                    st.caption(f"Rezultatele gasite pentru ID **{dw_search_id.strip()}**: **{len(preview_dw)}** rand(uri)")
+            else:
+                preview_dw = fetch_table_preview("DW", selected_dw_table, limit = dw_limit, offset = dw_offset)
+                if total_dw_rows > 0:
+                    start_row = dw_offset + 1
+                    end_row = min(dw_offset + len(preview_dw), total_dw_rows)
+                    st.caption(f"Afisare randurile **{start_row:,} - {end_row:,}** din **{total_dw_rows:,}**")
             st.dataframe(preview_dw, use_container_width = True, hide_index = True)
 
     except Exception as exc:
@@ -208,13 +222,26 @@ with tab_oltp:
                 step = 1,
                 key = f"page_oltp_{selected_oltp_table}_{oltp_limit}"
             )
-            oltp_offset = (oltp_page - 1) * oltp_limit            
+            oltp_offset = (oltp_page - 1) * oltp_limit         
 
-            preview_oltp = fetch_table_preview("OLTP", selected_oltp_table, limit = oltp_limit, offset = oltp_offset)
-            if total_oltp_rows > 0:
-                start_row_o = oltp_offset + 1
-                end_row_o = min(oltp_offset + len(preview_oltp), total_oltp_rows)
-                st.caption(f"Afisare randurile **{start_row_o:,} - {end_row_o:,}** din **{total_oltp_rows:,}**")
+            oltp_search_id = st.text_input(
+                "Cauta dupa ID:",
+                placeholder = "Ex: 1",
+                key = f"search_dw_{selected_oltp_table}"
+            )
+            
+            if oltp_search_id.strip():
+                preview_oltp = search_table_by_id("OLTP", selected_oltp_table, oltp_search_id)
+                if preview_oltp.empty:
+                    st.warning(f"Nu s-a gasit nicio inregistrare cu ID-ul '{oltp_search_id.strip()}' in tabela {selected_oltp_table}.")
+                else:
+                    st.caption(f"Rezultatele gasite pentru ID **{oltp_search_id.strip()}**: **{len(preview_oltp)}** rand(uri)")
+            else:   
+                preview_oltp = fetch_table_preview("OLTP", selected_oltp_table, limit = oltp_limit, offset = oltp_offset)
+                if total_oltp_rows > 0:
+                    start_row_o = oltp_offset + 1
+                    end_row_o = min(oltp_offset + len(preview_oltp), total_oltp_rows)
+                    st.caption(f"Afisare randurile **{start_row_o:,} - {end_row_o:,}** din **{total_oltp_rows:,}**")
             st.dataframe(preview_oltp, use_container_width = True, hide_index = True)
 
     except Exception as exc:
