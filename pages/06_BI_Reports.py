@@ -15,7 +15,7 @@ except Exception as e:
 REPORTS = {
     "R01" : {
         "title": "R01 - Vanzari si comenzi lunare per restaurant",
-        "desc": "Valoarea totala a vanzarilor si namar de comenzi lunare, inclusiv lunile cu 0 vanzari dupa data deschiderii",
+        "desc": "Valoarea totala a vanzarilor si numar de comenzi lunare, inclusiv lunile cu 0 vanzari dupa data deschiderii",
         "filters": ["date", "restaurant"],
     },
 

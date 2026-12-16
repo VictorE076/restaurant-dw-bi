@@ -47,7 +47,7 @@ def update_categ(category_id: int, name: str, description: str | None) -> None:
     desc = description.strip() if description and description.strip() else None
 
     if not name:
-        raise ValueError("Numele categoriei este obliatoriu!")
+        raise ValueError("Numele categoriei este obligatoriu!")
 
     sql = """
     update dish_category
@@ -126,17 +126,26 @@ def create_dish (name:str, description: str | None, current_price: float, catego
     
     """
 
-    with get_oltp_connection() as con:
-        with con.cursor() as curs:
-            curs.execute(
-                sql,
-                name = name,
-                description = desc, 
-                current_price = round(float(current_price), 2),
-                is_active = 1 if is_active else 0,
-                category_id = int(category_id),
-            )
-        con.commit()
+    try:
+        with get_oltp_connection() as con:
+            with con.cursor() as curs:
+                curs.execute(
+                    sql,
+                    name = name,
+                    description = desc, 
+                    current_price = round(float(current_price), 2),
+                    is_active = 1 if is_active else 0,
+                    category_id = int(category_id),
+                )
+            con.commit()
+    except oracledb.IntegrityError as e:
+        err_obj = e.args[0]
+        code = getattr(err_obj, "code", None)
+        if code == 2291:
+            raise ValueError("Categoria selectata nu exista") from e
+        if code == 2290:
+            raise ValueError("Date invalide (verifica pretul pozitiv si statusul activ)!") from e
+        raise
 
 
 
@@ -156,19 +165,29 @@ def update_dish(dish_id: int, name: str, description: str | None, current_price:
         where dish_id = :dish_id
     """
 
-    with get_oltp_connection() as con:
-        with con.cursor() as curs:
-            curs.execute(
-                sql,
-                name = name,
-                description =desc,
-                current_price = round(float(current_price), 2),
-                is_active = 1 if is_active else 0,
-                category_id = int(category_id),
-                dish_id = int(dish_id),
-            )
-        con.commit()
 
+    try:
+        with get_oltp_connection() as con:
+            with con.cursor() as curs:
+                curs.execute(
+                    sql,
+                    name = name,
+                    description =desc,
+                    current_price = round(float(current_price), 2),
+                    is_active = 1 if is_active else 0,
+                    category_id = int(category_id),
+                    dish_id = int(dish_id),
+                )
+            con.commit()
+            
+    except oracledb.IntegrityError as e:
+        err_obj = e.args[0]
+        code = getattr(err_obj, "code", None)
+        if code == 2291:
+            raise ValueError("Categoria selectata nu exista") from e
+        if code == 2290:
+            raise ValueError("Date invalide (verifica pretul pozitiv si statusul activ)!") from e
+        raise
 
 def delete_dish(dish_id: int) -> None:
     sql = "delete from dish where dish_id = :dish_id"

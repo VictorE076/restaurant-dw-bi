@@ -1,6 +1,5 @@
 import oracledb
 import pandas as pd
-from requests import get
 from services.db import get_oltp_connection
 
 def list_customers(search_term: str | None = None) -> pd.DataFrame:
