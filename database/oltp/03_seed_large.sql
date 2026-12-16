@@ -160,6 +160,80 @@ from CUSTOMER_ORDER
 group by restaurant_id
 order by restaurant_id;
 
+select e.employee_id, e.first_name, e.last_name, count(*) as total_orders
+from EMPLOYEE e, CUSTOMER_ORDER co
+where e.employee_id = co.employee_id
+group by e.employee_id, e.first_name, e.last_name
+order by total_orders desc;
+
+select order_id, order_date, status, restaurant_id, order_channel_id, customer_id, employee_id, payment_method_id
+from CUSTOMER_ORDER
+order by order_id desc
+fetch first 5 rows only;
+
+select nvl(sum(quantity * unit_price), 0) as total
+from ORDER_ITEM where order_id = 42122;
+
+select order_id, status, payment_method_id
+from CUSTOMER_ORDER where order_id = 42122;
+
+select order_id, status, payment_method_id
+from CUSTOMER_ORDER
+where order_id = 42122;
+
+select order_item_id, dish_id, quantity, unit_price, quantity * unit_price as subtotal
+from ORDER_ITEM
+where order_id = 42122;
+
+select order_id, status, payment_method_id from CUSTOMER_ORDER where order_id = 42121;
+
+select order_item_id, dish_id, quantity, unit_price, quantity * unit_price as subtotal
+from ORDER_ITEM where order_id = 42121;
+
+select * from CUSTOMER_ORDER where order_id = 42141;
+
+select * from CUSTOMER_ORDER where order_id = 42142;
+
+select * from ORDER_ITEM where order_id = 42142;
+
+
+select * from CUSTOMER_ORDER where order_id = 42143;
+
+select * from ORDER_ITEM where order_id = 42143;
+
+select nvl(sum(quantity * unit_price), 0) as total from ORDER_ITEM where order_id = 42143;
+
+
+--create or replace trigger TRG_TEST_ORDER_ROLLBACK before delete on CUSTOMER_ORDER
+--for each row
+--when (old.order_id = 42143)
+--declare
+--    v_count number;
+--begin
+--    select count(*)
+--    into v_count
+--    from ORDER_ITEM
+--    where order_id = :old.order_id;
+--
+--    if v_count = 0 then
+--        raise_application_error(-20001, 'Test rollback: pozitiile au fost sterse temporar.');
+--    else
+--        raise_application_error(-20002, 'Test rollback: pozitiile nu au fost sterse anterior.');
+--    end if;
+--end;
+--/
+--
+--drop trigger TRG_TEST_ORDER_ROLLBACK;
+--
+--
+--select order_id, status from CUSTOMER_ORDER
+--where order_id = 42143 for update nowait;
+--rollback;
+
+
+select trigger_name, status
+from user_triggers
+order by trigger_name;
 
 commit;
 
