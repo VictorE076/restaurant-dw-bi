@@ -4,6 +4,9 @@ from services.oltp.customers import list_customers, create_customer, update_cust
 st.set_page_config(page_title="Clienti", layout = "wide")
 st.title("Administrare de Clienti")
 
+if "flash_msg" in st.session_state:
+    st.success(st.session_state.pop("flash_msg"))
+
 # cautare si lista clientilor
 
 search_cust = st.text_input("Cauta clienti dupa nume, prenume sau email")
@@ -50,7 +53,7 @@ with cus_add:
         if sub_add:
             try:
                 create_customer(nf, nl, nm)
-                st.success(f"Clientul {nf} {nl} a fost adaugat!")
+                st.session_state["flash_msg"] = f"Clientul {nf} {nl} a fost adaugat!"
                 st.rerun()
             except ValueError as ve:
                 st.warning(str(ve))
@@ -88,7 +91,7 @@ with cus_edit:
             if sub_update:
                 try:
                     update_customer(select_id, ef, el, em)
-                    st.success("Clientul a fost actualizat!")
+                    st.session_state["flash_msg"] = "Clientul a fost actualizat!"
                     st.rerun()
                 except ValueError as ve:
                     st.warning(str(ve))
@@ -98,7 +101,7 @@ with cus_edit:
             if sub_delete:
                 try:
                     delete_customer(select_id)
-                    st.success("Clientul a fost sters!")
+                    st.session_state["flash_msg"] ="Clientul a fost sters!"
                     st.rerun()
                 except ValueError as ve:
                     st.warning(str(ve))

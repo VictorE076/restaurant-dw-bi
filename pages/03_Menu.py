@@ -6,6 +6,9 @@ st.set_page_config(page_title = "Meniu si Categorii", layout = "wide")
 
 st.title("Panou administrare meniu (Categorii si Preparate)")
 
+if "flash_msg" in st.session_state:
+    st.success(st.session_state.pop("flash_msg"))
+
 try:
     df_categ = list_categ()
 except Exception as e:
@@ -76,7 +79,7 @@ with tab_dish:
                 if st.form_submit_button("Salveaza preparat", type = "primary"):
                     try:
                         create_dish(d_name, d_desc,d_price, d_cat, d_active)
-                        st.success(f"Preparatul '{d_name.strip()}' a fost adaugat")
+                        st.session_state["flash_msg"] =f"Preparatul '{d_name.strip()}' a fost adaugat"
                         st.rerun()
                     except ValueError as ve:
                         st.warning(str(ve))
@@ -131,7 +134,7 @@ with tab_dish:
                     if btn_upd_dish:
                         try:
                             update_dish(sel_dish_id, n_name, n_desc, n_price, n_cat, n_active)
-                            st.success("Preparatul a fost actualizat")
+                            st.session_state["flash_msg"] ="Preparatul a fost actualizat"
                             st.rerun()
                         except ValueError as ve:
                             st.warning(str(ve))
@@ -141,7 +144,7 @@ with tab_dish:
                     if btn_del_dish:
                         try:
                             delete_dish(sel_dish_id)
-                            st.success("Preparatul a fost sters")
+                            st.session_state["flash_msg"] ="Preparatul a fost sters"
                             st.rerun()
                         except ValueError as ve:
                             st.warning(str(ve))
@@ -178,7 +181,7 @@ with tab_categ:
             if st.form_submit_button("Salveaza categorie", type = "primary"):
                 try:
                     create_categ(c_name, c_desc)
-                    st.success(f"Categoria '{c_name.strip()}' a fost adaugata")
+                    st.session_state["flash_msg"] =f"Categoria '{c_name.strip()}' a fost adaugata"
                     st.rerun()
                 except ValueError as ve:
                     st.warning(str(ve))
@@ -217,7 +220,7 @@ with tab_categ:
                 if btn_upd:
                     try:
                         update_categ(select_cat_id, edit_name, edit_desc)
-                        st.success("Categoria a fost actualizata")
+                        st.session_state["flash_msg"] ="Categoria a fost actualizata"
                         st.rerun()
                     except ValueError as ve:
                         st.warning(str(ve))
@@ -227,7 +230,7 @@ with tab_categ:
                 if btn_del:
                     try:
                         delete_categ(select_cat_id)
-                        st.success("Categoria a fost stearsa")
+                        st.session_state["flash_msg"] ="Categoria a fost stearsa"
                         st.rerun()
                     except ValueError as ve:
                         st.warning(str(ve))
