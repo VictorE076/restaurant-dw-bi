@@ -127,7 +127,7 @@ group by dc.name
 order by dc.name;
 
 commit;
-
+select * from DISH;
 
 ----- 9. RESTAURANT (6 restaurante)
 INSERT INTO RESTAURANT (name, address, opening_date, city_id) VALUES ('The Olive Garden Bistro', 'Strada Eroilor 42', DATE '2021-03-15',
@@ -155,7 +155,7 @@ where r.city_id =  c.city_id and c.county_id = co.county_id
 order by r.restaurant_id;
 
 commit;
-
+select * from RESTAURANT;
 
 ----- 10. EMPLOYEE ( 15 angajati )
 
@@ -233,7 +233,7 @@ and e.job_position_id = jp.job_position_id
 order by e.employee_id;
 
 commit;
-
+select * from EMPLOYEE;
 
 ---- 11. CUSTOMER_ORDER (60 de comenzi) + ORDER_ITEM (asociativ)
 SET SERVEROUTPUT ON;
@@ -338,3 +338,5 @@ order by 1;
 
 
 commit;
+select * from CUSTOMER_ORDER;
+select * from ORDER_ITEM;

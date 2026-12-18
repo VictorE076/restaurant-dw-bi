@@ -166,11 +166,15 @@ SELECT table_name, constraint_name, constraint_type, status, validated
 FROM user_constraints
 ORDER BY table_name, constraint_type;
 
-SELECT constraint_type, COUNT(*) AS total
+SELECT constraint_type, status, validated, COUNT(*) AS total
 FROM user_constraints
-GROUP BY constraint_type
+GROUP BY constraint_type, status, validated
 ORDER BY constraint_type;
 
 SELECT table_name, column_name, generation_type
 FROM user_tab_identity_cols
 ORDER BY table_name;
+
+SELECT privilege
+FROM user_sys_privs
+ORDER BY privilege;

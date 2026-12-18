@@ -237,3 +237,26 @@ order by trigger_name;
 
 commit;
 
+select 'COUNTY' as table_name, count(*) as total_rows from COUNTY
+union all
+select 'JOB_POSITION', count(*) from JOB_POSITION
+union all
+select 'CUSTOMER', count(*) from CUSTOMER
+union all
+select 'DISH_CATEGORY', count(*) from DISH_CATEGORY
+union all
+select 'PAYMENT_METHOD', count(*) from PAYMENT_METHOD
+union all
+select 'ORDER_CHANNEL', count(*) from ORDER_CHANNEL
+union all
+select 'CITY', count(*) from CITY
+union all
+select 'DISH', count(*) from DISH
+union all
+select 'RESTAURANT', count(*) from RESTAURANT
+union all
+select 'EMPLOYEE', count(*) from EMPLOYEE
+union all
+select 'CUSTOMER_ORDER', count(*) from CUSTOMER_ORDER
+union all
+select 'ORDER_ITEM', count(*) from ORDER_ITEM;
